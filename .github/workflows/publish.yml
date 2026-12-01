@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: astral-sh/setup-uv@v10.4.0
       - run: uv build --wheel
       - uses: actions/upload-artifact@v7.0.2
         with:
@@ -36,7 +36,7 @@ jobs:
           name: wheel
           path: dist/
 
-      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: astral-sh/setup-uv@v10.4.0
 
       # Creates the attestations PyPI shows as the release's provenance.
       - uses: astral-sh/attest-action@v0.0.7
