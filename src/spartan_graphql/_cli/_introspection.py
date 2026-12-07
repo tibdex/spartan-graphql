@@ -35,11 +35,14 @@ def _introspection_operation(
     probe: IntrospectionProbeData, /
 ) -> _IntrospectionOperation:
     type_fields = _field_names(probe["type"])
+    directive_fields = _field_names(probe["directive"])
     document = get_introspection_query(
         specified_by_url="specifiedByURL" in type_fields,
-        directive_is_repeatable="isRepeatable" in _field_names(probe["directive"]),
+        directive_is_repeatable="isRepeatable" in directive_fields,
         schema_description="description" in _field_names(probe["schema"]),
         input_value_deprecation="isDeprecated" in _field_names(probe["inputValue"]),
+        # Since September 2026, `__schema.directives` leaves deprecated directives out unless asked.
+        experimental_directive_deprecation="isDeprecated" in directive_fields,
         one_of="isOneOf" in type_fields,
     )
     return _IntrospectionOperation(

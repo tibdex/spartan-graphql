@@ -246,7 +246,7 @@ def test_the_package_type_checks(
 
 @given(
     st.from_regex(
-        # https://spec.graphql.org/September2025/#Name
+        # https://spec.graphql.org/September2026/#Name
         r"\A[_A-Za-z][_0-9A-Za-z]*\Z"
     )
 )

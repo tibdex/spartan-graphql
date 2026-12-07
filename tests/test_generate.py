@@ -570,3 +570,23 @@ def test_a_fragment_s_type_follows_those_of_the_fragments_it_spreads(
     )[PurePosixPath("document/GraphQL_request.py")].decode()
 
     assert source.index("class Card(") < source.index("class Listing(Card")
+
+
+def test_an_empty_selection_set_is_an_empty_type(
+    bookshop_schema: GraphQLSchema,
+) -> None:
+    source = generate(
+        document=parse(
+            'query Q { books { ...Empty } savedSearch(name: "classics") {} ... on Query {} } fragment Empty on Book {}'
+        ),
+        schema=bookshop_schema,
+        config=Config(),
+    )[PurePosixPath("document/GraphQL_request.py")].decode()
+
+    for snippet in [
+        "class Empty(_compat.TypedDict):\n    ...",
+        "class _QData_savedSearch(_compat.TypedDict, closed=True):\n    ...",
+        "class QData(_compat.TypedDict, closed=True):\n    books: _builtins.list[Empty]\n",
+        "    savedSearch: _QData_savedSearch | None\n",
+    ]:
+        assert snippet in source

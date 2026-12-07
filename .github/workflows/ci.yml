@@ -8,7 +8,9 @@ jobs:
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          resolution-strategy: lowest
       - run: uv run prek run --all-files --show-diff-on-failure
 
   test:
@@ -21,8 +23,9 @@ jobs:
       PYTHONWARNDEFAULTENCODING: "1"
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
+          resolution-strategy: lowest
           python-version: ${{ matrix.python-version }}
       - run: uv run coverage run -m pytest
       - run: uv run coverage combine
