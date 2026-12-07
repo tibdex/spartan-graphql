@@ -2,7 +2,7 @@ from collections.abc import Sequence
 from contextlib import closing
 from datetime import datetime
 from decimal import Decimal
-from typing import Literal, assert_never, assert_type
+from typing import Literal, Never, assert_never, assert_type
 
 from bookshop.app_graphql import (
     BookCard,
@@ -175,6 +175,8 @@ def status_label(status: OrderStatus, /) -> str:
             return "Canceled"
         case _:
             # A member added after codegen.
+            # The type checker flags it after the next codegen.
+            assert_type(status, Never)
             return status.replace("_", " ").capitalize()
 
 

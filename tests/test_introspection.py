@@ -73,8 +73,26 @@ def test_an_endpoint_is_introspected_with_its_headers_for_all_it_supports(
         directive_is_repeatable=True,
         schema_description=True,
         input_value_deprecation=True,
+        experimental_directive_deprecation=True,
         one_of=True,
     )
+
+
+def test_a_deprecated_directive_is_introspected(
+    graphql_server: Callable[[GraphqlHandler], str],
+) -> None:
+    schema = build_schema("""
+        directive @old @deprecated(reason: "Use @new.") on FIELD
+        directive @new on FIELD
+        type Query { _: Boolean }
+    """)
+
+    def handle(query: str, /, *, headers: Mapping[str, str]) -> object:
+        return graphql_sync(schema, query).formatted
+
+    sdl = fetch_sdl(graphql_server(handle), headers={})
+
+    assert print_schema(build_schema(sdl)) == print_schema(schema)
 
 
 def test_an_older_endpoint_is_asked_only_what_it_knows(

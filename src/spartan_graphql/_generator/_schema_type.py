@@ -174,7 +174,7 @@ def emit_schema_module(
     scalars: Mapping[str, Scalar],
     injector_names: AbstractSet[str],
 ) -> list[ast.stmt]:
-    # A single module for every kind, since no two types of a schema share a name: https://spec.graphql.org/September2025/#sec-Schema
+    # A single module for every kind, since no two types of a schema share a name: https://spec.graphql.org/September2026/#sec-Schema
     # Every type is bound bare in the module, so no key may shadow one in a class body.
     bare_names = frozenset(type_spellings.values())
     imports, scalar_aliases = emit_scalar_aliases(scalars, spellings=type_spellings)

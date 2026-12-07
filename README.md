@@ -227,9 +227,9 @@ def titles(
 
 Wherever GraphQL lets a value be one of several things, it becomes a Python union `type`:
 
-- a selection on a [`union`](https://spec.graphql.org/September2025/#sec-Unions) or an [`interface`](https://spec.graphql.org/September2025/#sec-Interfaces) is one of several types, and becomes one type per concrete type, told apart by [`__typename`](https://spec.graphql.org/September2025/#sec-Type-Name-Introspection) (which the generator selects for you);
-- an [`enum`](https://spec.graphql.org/September2025/#sec-Enums) is one of several values, and becomes a [`Literal`](https://docs.python.org/3/library/typing.html#typing.Literal);
-- a [`@oneOf` `input`](https://spec.graphql.org/September2025/#sec-OneOf-Input-Objects) is one of several fields, and becomes a union of single-key types, so a value with two keys fails type checking.
+- a selection on a [`union`](https://spec.graphql.org/September2026/#sec-Unions) or an [`interface`](https://spec.graphql.org/September2026/#sec-Interfaces) is one of several types, and becomes one type per concrete type, told apart by [`__typename`](https://spec.graphql.org/September2026/#sec-Type-Name-Introspection) (which the generator selects for you);
+- an [`enum`](https://spec.graphql.org/September2026/#sec-Enums) is one of several values, and becomes a [`Literal`](https://docs.python.org/3/library/typing.html#typing.Literal);
+- a [`@oneOf` `input`](https://spec.graphql.org/September2026/#sec-OneOf-Input-Objects) is one of several fields, and becomes a union of single-key types, so a value with two keys fails type checking.
 
 These unions are closed for the type checker, but nothing enforces them at runtime, since responses are [not validated](#type-checking-over-runtime-validation).
 
@@ -254,13 +254,12 @@ def status_label(status: OrderStatus, /) -> str:
             return "Canceled"
         case _:
             # A member added after codegen.
+            # The type checker flags it after the next codegen.
+            assert_type(status, Never)
             return status.replace("_", " ").capitalize()
 ```
 
-The other way is to reject it with `case _ as never: assert_never(never)`, an arm that:
-
-- raises an `AssertionError` at runtime;
-- makes your type checker point at every missing `case` next time you run the codegen.
+The other way is to reject it with `case _ as never: assert_never(never)`, raising an `AssertionError` at runtime.
 
 You can do the same on an `interface`, such as the bookshop's `Publication`:
 
@@ -345,8 +344,8 @@ See the [runtime validation recipe](#runtime-validation) for rejecting a member 
 
 GraphQL is strongly typed, and the server:
 
-- [validates](https://spec.graphql.org/September2025/#sec-Validation) each operation against its schema before executing it;
-- [responds](https://spec.graphql.org/September2025/#sec-Response) with the selected fields and nothing else.
+- [validates](https://spec.graphql.org/September2026/#sec-Validation) each operation against its schema before executing it;
+- [responds](https://spec.graphql.org/September2026/#sec-Response) with the selected fields and nothing else.
 
 Client-side validation is therefore redundant when the server's schema has not changed since codegen.
 
@@ -453,7 +452,7 @@ Only the names the generator adds, such as that `_builtins` import alias or `_Ge
 ### Sans-IO
 
 Shipping a transport is a slippery slope: an HTTP client to pick, then headers, authentication, timeouts, and retries.
-Every project has its own opinion on each of these, and the GraphQL specification itself [leaves the transport to each service](https://spec.graphql.org/September2025/#note-81789).
+Every project has its own opinion on each of these, and the GraphQL specification itself [leaves the transport to each service](https://spec.graphql.org/September2026/#note-81789).
 _The only winning move is not to play._
 
 The small [sans-IO](https://sans-io.readthedocs.io) runtime copied into the generated package therefore has a [public API](https://github.com/tibdex/spartan-graphql/blob/main/bookshop/graphql/runtime/__init__.py) limited to:
@@ -618,7 +617,7 @@ def look_up(
 ```
 
 `merge()` joins the requests into one operation (telling their root fields and variables apart by an index) and splits the response back the same way.
-The server [runs mutations in order and can resolve queries in parallel](https://spec.graphql.org/September2025/#sec-Normal-and-Serial-Execution), and since most servers batch and cache per request, one merged query can execute faster than several small concurrent ones.
+The server [runs mutations in order and can resolve queries in parallel](https://spec.graphql.org/September2026/#sec-Normal-and-Serial-Execution), and since most servers batch and cache per request, one merged query can execute faster than several small concurrent ones.
 
 > [!NOTE]
 > The server sees a single dynamically merged operation rather than the individual ones, so its per-operation metrics cannot tell them apart.
@@ -713,7 +712,7 @@ Each option below is a key of `extensions.spartan`, next to the required `module
 
 ### Custom scalars
 
-[Custom scalars](https://spec.graphql.org/September2025/#sec-Scalars.Custom-Scalars) travel as JSON values in a format decided by the server (such as an ISO 8601 string for a date).
+[Custom scalars](https://spec.graphql.org/September2026/#sec-Scalars.Custom-Scalars) travel as JSON values in a format decided by the server (such as an ISO 8601 string for a date).
 You can give each one a Python type, with a codec converting its values when they differ from their JSON form:
 
 <!-- excerpt: bookshop/graphql.config.yml -->
