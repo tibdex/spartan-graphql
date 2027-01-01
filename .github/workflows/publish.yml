@@ -43,5 +43,5 @@ jobs:
           resolution-strategy: lowest
 
       # Creates the attestations PyPI shows as the release's provenance.
-      - uses: astral-sh/attest-action@v0.0.7
+      - uses: astral-sh/attest-action@v0.0.8
       - run: uv publish
